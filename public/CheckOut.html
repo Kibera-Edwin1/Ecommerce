@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CheckOut</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="checkoutContainer">
+         <!-- ********Product Details************* -->
+    <div class="summarydetails">
+        <div class="summaryText"></div>
+        <button type="submit" class="confirmSummary">Confirm Order</button>
+    </div>
+
+    <!-- ***********Shipping Details************** -->
+    <div class="shippingdetails">
+        <label>Location</label>
+        <select name="type" class="location">
+            <option value="">--Select Location--</option>
+            <option value="Rongai">Rongai</option>
+            <option value="CBD">CBD</option>
+            <option value="OutsideCBD">Outside CBD</option>
+            <option value="Kiserian">Kiserian</option>
+        </select><br>
+
+        <label>Delivery Amount</label>
+        <input type="text" class="deliveryAmount" name="deliveryAmount" placeholder="Delivery fee" readonly>
+
+        <button type="button" class="confirmLocation">Confirm</button>
+    </div>
+
+    <!-- ************Payment Details*************** -->
+    <div class="paymentdetails">
+        <label>Phone Number:</label>
+        <input type="text" name="phoneNumber" class="phoneNumber" placeholder="Phone number" readonly>
+
+        <label>Quantity:</label>
+        <input type="text" name="quantity" class="quantity" readonly>
+
+        <label>Amount:</label>
+        <input type="text" class="amount" name="amount" placeholder="Amount" readonly>
+
+        <button type="submit" class="pay">Pay</button>
+    </div>
+    </div>
+<script>
+    // Retrieve purchased data
+    const purchasedData = JSON.parse(localStorage.getItem("purchasedData"));
+    const summaryText = document.querySelector(".summaryText");
+
+    // Show summary
+    if (!purchasedData || !purchasedData.items) {
+        summaryText.innerHTML = "<p>No purchases found.</p>";
+    } else {
+        let text = `<h3>Purchase Summary</h3><hr>`;
+        purchasedData.items.forEach(item => {
+            text += `${item.name} (x${item.quantity}) - Ksh ${item.price * item.quantity}<br>`;
+        });
+        text += `<p><strong>Subtotal:</strong> Ksh ${purchasedData.total}</p>`;
+        text += `<p><strong>Date:</strong> ${purchasedData.date}</p>`;
+        summaryText.innerHTML = text;
+        
+    }
+    // Prices per Location
+    const deliveryPrices = {
+        Rongai: 100,
+        CBD: 150,
+        OutsideCBD: 250,
+        Kiserian: 100
+    };
+
+    const locationSelect = document.querySelector(".location");
+    const deliveryInput = document.querySelector(".deliveryAmount");
+    const amountInput = document.querySelector(".amount");
+
+    // When location changes, update delivery fee & total
+    locationSelect.addEventListener("change", function() {
+        const selected = this.value;
+        const deliveryFee = deliveryPrices[selected] || 0;
+        const baseAmount = purchasedData ? purchasedData.total : 0;
+         deliveryInput.value = deliveryFee ? "Ksh " + deliveryFee : "";
+         amountInput.value = "Ksh " + (baseAmount + deliveryFee);
+    });
+
+    // Confirm button (optional)
+    const confirmBtn = document.querySelector(".confirmLocation");
+    confirmBtn.addEventListener("click", function() {
+        alert("Delivery confirmed: " + deliveryInput.value + "\nTotal Amount: " + amountInput.value);
+    });
+
+    //Display Quantity and price 
+    const paymentdetails = document.querySelector(".paymentdetails");
+    const phoneNumber = document.querySelector(".phoneNumber");
+    const quantityInput = document.querySelector(".quantity");
+
+    amountInput.value = purchasedData ? "Ksh " + purchasedData.total : "Ksh 0";
+    function getData() {
+    fetch('/user')
+        .then(res => res.json())
+        .then(data => { console.log(data);
+            if (data && data.phone) {
+                phoneNumber.value = data.phone; // ✅ display phone number
+            }
+            
+        })
+        .catch(err => console.error("Error:", err));
+}
+getData();
+
+let totalQuantity = 0;
+
+if (purchasedData && purchasedData.items) {
+    purchasedData.items.forEach(item => {
+        totalQuantity += item.quantity;
+    });
+}
+
+quantityInput.value = totalQuantity; 
+
+    //Mpesa STK Push
+
+document.querySelector(".pay").addEventListener("click", async () => {
+    const res = await fetch("/pay", {
+        method: "POST"
+    });
+
+    const data = await res.json();
+    console.log(data);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Product</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+    <section id="navigation">
+    
+    <h1 class="logo">Veloria Thrifts</h1>
+
+    <ul class="nav-links">
+        <li><a href="Home.html">Home</a></li>
+        <li><a href="Home.html">Shop</a></li>
+        <li><a href="AboutUs.html">About Us</a></li>
+        <li><a href="ProductUpload.html">Product Upload</a></li>
+        <li><a href="Blog.html">Blog</a></li>
+        <li><a href="Contact.html">Contact Us</a></li>
+    </ul>
+
+    <div class="nav-icons">
+        <img src="search.jpg">
+        <img id="user" src="user.png">
+        <div class="icon-cart">
+            <img id="shoppingCart" src="shopping cart.png">
+            <span id="cartCount">0</span>
+        </div>
+    </div>
+
+    <div id="menu">
+         <img src="menu.png">
+    </div>
+</section>
+  <hr style="  margin-top: 10px; position:fixed;">
+        <div class="mainContainer">
+
+    <div id="item">
+        <img id="displayMainImage" src="" alt="Selected Image">
+
+        <div id="productDescription">
+            
+        </div>
+    </div>
+    <div class="cart">
+        <div id="cartItem">
+            <img id="displayCartImage" src="" alt="Selected Image">
+        </div>
+        
+        
+        <input style="margin: 0 20px 20px 20px;" type="text" id="productName" name="title"><br>
+        <label style="margin: 0 0 20px 3px;">Amount:</label>
+        <input style="margin: 0 20px 20px 20px;" type="text" id="amount" name="amount" readonly><br>
+
+        <button type="submit" class="addCart"
+            style="width:300px; height:30px; margin-left: 20px; margin-top: 50px; border-radius: 3px; background-color: gold;">
+            Add To Cart
+        </button>
+    </div>
+
+</div>
+  <div class="otherItems"></div>
+
+       <div id="addToCart">
+    <h2>Your Cart</h2>
+
+    <p id="emptyMessage">Your cart is empty</p>
+
+    <div id="cartItems"></div> <!-- Cart items will be injected here -->
+
+    <div class="Totalcontainer">
+        <h2>Total:</h2>
+        <h3 class="carttotal">Kshs 0</h3>
+    </div>
+
+    <div class="btn-row">
+        <button type="button" class="checkOut">Check Out</button>
+        <button type="button" class="closeCart">Close</button>
+    </div>
+</div>
+    
+<script>
+
+// =============================
+// GET ELEMENTS
+// =============================
+const displayMainImage = document.getElementById("displayMainImage");
+const displayCartImage = document.getElementById("displayCartImage");
+const amountField = document.getElementById("amount");
+const productDescription = document.querySelector("#productDescription");
+const shoppingCart = document.getElementById("shoppingCart");
+const cart = document.getElementById("addToCart");
+const closeBtn = document.querySelector(".closeCart");
+const cartItems = document.getElementById("cartItems");
+const cartCount = document.getElementById("cartCount");
+const productName = document.querySelector("#productName");
+
+let cartArray = JSON.parse(localStorage.getItem("cartData")) || [];
+
+
+// =============================
+// RENDER CART ITEMS
+// =============================
+function renderCartItems() {
+    cartItems.innerHTML = "";
+
+    cartArray.forEach((item, index) => {
+        cartItems.innerHTML += `
+            <div class="cartlist">
+                <img src="${item.img}" width="50px" class="cartlist-img">
+                <p>${item.name}</p>
+                <span>Ksh ${item.price}</span>
+
+                <div class="quantity">
+                    <button class="minus" data-index="${index}">-</button>
+                    <span class="qty">${item.quantity}</span>
+                    <button class="plus" data-index="${index}">+</button>
+                </div>
+            </div>
+        `;
+    });
+
+const emptyMessage = document.getElementById("emptyMessage");
+
+if (cartArray.length === 0) {
+    emptyMessage.style.display = "block";
+} else {
+    emptyMessage.style.display = "none";
+}
+
+    updateCartCounter();
+}
+
+// ===========================
+// Show Total Amount
+// ===========================
+function updateCartTotal() {
+    let total = cartArray.reduce((sum, item) => {
+
+         // ✅ Remove commas and convert to number
+        let price = Number(item.price.toString().replace(/,/g, ""));
+
+        return sum + (price * item.quantity);
+    }, 0);
+
+    document.querySelector(".carttotal").textContent = "Kshs " + total;
+}
+updateCartTotal();
+
+
+// =============================
+// UPDATE CART COUNTER
+// =============================
+function updateCartCounter() {
+    const total = cartArray.reduce((sum, item) => sum + item.quantity, 0);
+    cartCount.textContent = total;
+}
+
+
+// =============================
+// CLICK HANDLER FOR + / -
+// =============================
+document.addEventListener("click", (e) => {
+
+    if (e.target.classList.contains("plus")) {
+        let i = e.target.dataset.index;
+        cartArray[i].quantity++;
+    }
+
+    if (e.target.classList.contains("minus")) {
+        let i = e.target.dataset.index;
+
+        if (cartArray[i].quantity > 1) {
+            cartArray[i].quantity--;
+        } else {
+            cartArray.splice(i, 1);
+        }
+      
+    }
+
+    localStorage.setItem("cartData", JSON.stringify(cartArray));
+    renderCartItems();
+    updateCartTotal();
+});
+
+
+// =============================
+// LOAD SELECTED PRODUCT
+// =============================
+let selectedItem = JSON.parse(localStorage.getItem("selectedItem"));
+
+if (selectedItem) {
+    displayMainImage.src = selectedItem.img;
+    displayCartImage.src = selectedItem.img;
+    productDescription.innerHTML = selectedItem.details;
+    productName.value = selectedItem.name
+    amountField.value = selectedItem.price;
+
+    console.log(selectedItem);
+}
+
+
+// =============================
+// OPEN / CLOSE CART
+// =============================
+shoppingCart.addEventListener("click", () => {
+    cart.classList.add("active");
+});
+
+closeBtn.addEventListener("click", () => {
+    cart.classList.remove("active");
+});
+
+
+// =============================
+// ADD TO CART BUTTON
+// =============================
+document.querySelector(".addCart").addEventListener("click", () => {
+    if (!selectedItem) return;
+
+    let item = cartArray.find( x => x.name === selectedItem.name && x.price === selectedItem.price);
+
+    if (item) {
+        item.quantity++;
+    } else {
+        cartArray.push({ ...selectedItem, quantity: 1 });
+    }
+
+    localStorage.setItem("cartData", JSON.stringify(cartArray));
+
+    renderCartItems();
+});
+
+
+// =============================
+// INITIAL LOAD
+// =============================
+renderCartItems();
+
+// ========================
+// Sign Up &Login
+// ========================
+const user = document.querySelector("#user");
+user.addEventListener("click",function(){
+    window.location.href= "Login.html";
+});
+
+// ========================
+// CheckOut - Save purchase
+// ========================
+
+const checkOut = document.querySelector(".checkOut");
+
+checkOut.addEventListener("click", () => {
+
+    // Calculate total before redirect
+    let cartTotal = cartArray.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+    }, 0);
+
+    // Prepare purchase data
+    const purchasedData = {
+        items: cartArray,
+        total: cartTotal,
+        date: new Date().toLocaleString()
+    };
+
+    // Save to localStorage
+    localStorage.setItem("purchasedData", JSON.stringify(purchasedData));
+    console.log("Saved purchasedData:", purchasedData);
+    localStorage.removeItem("cartData");
+
+    // Redirect user
+    window.location.href = "Login.html";
+});
+
+//media Queries
+const menuIcon = document.querySelector("#menu img");
+const navList = document.querySelector(".nav-links");
+
+menuIcon.addEventListener("click", () => {
+    navList.classList.toggle("active");
+});
+</script>
+</body>
+</html>

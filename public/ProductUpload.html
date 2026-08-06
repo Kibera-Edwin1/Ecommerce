@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Product upload</title>
+        <link rel="stylesheet" href="style.css">
+        <script type="module" src="https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js"></script>
+    </head>
+    <body>
+
+         <section id="navigation">
+            <h1>Veloria Thrifts</h1>
+            <div class="icons">
+                <input style="height: 30px; border-radius: 5px;" type="search" name="search" id="searchBar" placeholder="search">
+                <img style="height:20px; width:20px;  margin-right: 30px;" src="search.jpg">
+                <img style="height:20px; width:20px; margin-left: 200px; margin-right: 15px;" src="user.png">
+                <img style="height:20px; width:20px; margin-left: 15px;" src="cart image.jpg">
+            </div>
+
+             <img src="menu.png">
+        </section>
+        <hr style="  margin-top: -10px;">
+
+        <div class="header">
+            <h2>Upload Images</h2>
+        </div>
+        <div class="server-message"></div>
+        <form action="/uploads" method="post" name="uploads" id="product">
+        <div class="input-div">
+            <input type="file" class="file" multiple="multiple" accept="image/png,image/jpeg,image/jpg,
+            image/jfif" id="inputFile" alt ="imagePreview">
+        </div>
+
+
+           <div class="queued">
+            <h3>Queued in frontend</h3>
+             <!-- Display image  -->
+             <div id="queuedForm"></div>
+             <button type="submit" id="uploadButton">Upload</button>
+           </div>
+
+           <div class="saved">
+            <h3>Saved in server</h3>
+            <!-- Display image -->
+            <div id="savedImage"></div>
+            <button type="clear">Delete</button>
+           </div>
+
+            Title
+             <div id="title">
+                <input type="text" name="title" id="productName" placeholder="">
+             </div>
+            Description
+             <div id="description">
+                <input type="text" name="details" id="details" placeholder="">
+             </div>
+             Price
+            <div id="productPrice">
+                 <input type="text" name="price" id="price" placeholder="Kshs">
+            </div>
+            Category
+            <div id="productCategory">
+                 <input type="text" name="category" id="category" placeholder="">
+            </div>
+            imageURL
+            <div id="imageLink">
+                <input type="URL" name="URL" id="URL" placeholder="Enter URL">
+            </div>
+
+            <div class="btn-row">
+            <button type="submit"  id="uploadProduct">Upload Product</button>
+            <button type="reset" id="reset">Clear</button>
+        
+            </div>
+           
+</form>
+           
+    </body>
+    <script type="module">
+
+        import{initializeApp} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import{getStorage,ref,uploadBytes, getDownloadURL} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
+        
+         const firebaseConfig = {
+    apiKey: "AIzaSyCgHo0fg3ROOH-BWOO1peWJo5mKLiCMmVA",
+    authDomain: "ecommerce-2ad93.firebaseapp.com",
+    projectId: "ecommerce-2ad93",
+    storageBucket: "ecommerce-2ad93.firebasestorage.app",
+    messagingSenderId: "152729826775",
+    appId: "1:152729826775:web:2cffdbb3aab08406044792",
+    measurementId: "G-7GM8Y2QHBR"
+  };
+
+  const app= initializeApp(firebaseConfig);
+  const storage = getStorage(app);
+
+  async function uploadImage(){
+
+    const messageBox = document.querySelector(".server-message");
+
+    try{
+        const inputFile = document.getElementById("inputFile");
+        const file = inputFile.files[0];
+
+        if(!file){
+            messageBox.innerText = "No file selected.";
+            return;
+        }
+          const storageRef = ref(storage, `uploads/${file.name}`);
+        await uploadBytes(storageRef, file);
+        const imageURL = await getDownloadURL(storageRef);
+        console.log({imageURL});
+        const imagePreview = document.getElementById("savedImage");
+        const img = document.createElement("img");
+img.src = imageURL;
+img.style.maxWidth = "80px";
+
+        messageBox.innerText = "Upload successful ✅";
+
+         //  AUTO-FILL URL INPUT FIELD
+        document.getElementById("URL").value = imageURL;
+        imagePreview.appendChild(img);
+
+    } catch(error) {
+        messageBox.innerText = "Upload failed ❌";
+        console.error(error);
+    }
+   
+}
+  const uploadButton=document.getElementById("uploadButton");
+  uploadButton.addEventListener('click', (e) => {
+    e.preventDefault(); // ⛔ stop form refresh
+    uploadImage();
+});
+
+ 
+
+        let queryImagesArray=[],
+        savedForm = document.querySelector("#saved-form"),
+        queuedForm = document.querySelector("#queuedForm"),
+        savedDiv = document.querySelector(".saved-div"),
+        queuedDiv = document.querySelector(".queued-div"),
+        inputDiv = document.querySelector(".input-div"),
+        input = document.querySelector(".input-div input"),
+        serverMessage = document.querySelector(".server-message")
+    const images = "";
+        async function uploadFile() {
+    const input = document.getElementById('inputFile');
+    const file = input.files[0];
+    const messageBox = document.getElementById('message');
+
+    if (!file) {
+        messageBox.innerText = 'No file selected.';
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', file); // 'image' is the field name the server expects
+
+    try {
+        const response = await fetch('/uploads', { // Replace with your server's endpoint
+            method: 'POST',
+            body: formData,
+            // The browser automatically sets the correct Content-Type for FormData
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        messageBox.innerText = 'Upload successful!';
+        console.log('Upload success:', result);
+    } catch (error) {
+        messageBox.innerText = 'Upload failed.';
+        console.error('Upload error:', error);
+    }
+}
+
+        //Queued in frontend images
+
+        const inputFile = document.getElementById("inputFile");
+        const displayImage = document.getElementById("queuedForm");
+        const queuedImagesArray=[];
+        let uploadedFile= "";
+
+        //copied
+         document.getElementById('inputFile').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      
+      // Define what happens when the file is successfully read
+      reader.onload = function(e) {
+        // 1. Create the image element dynamically
+        const img = document.createElement('img');
+        
+        // 2. Set the data URL as the source
+        img.src = e.target.result;
+        img.style.maxWidth = '60px'; // Optional styling
+        
+        // 3. Append to the preview container
+        const previewContainer = document.getElementById('queuedForm');
+        previewContainer.appendChild(img);
+      };
+      
+      // Start reading the file
+      reader.readAsDataURL(file);
+    }
+  });
+
+        function displayQueuedImages(){
+           
+        }
+
+        inputFile.addEventListener("change", () => {
+            const files = input.files
+            for(let i = 0; i < files.length;i++){
+                queuedImagesArray.push(files[i])
+            }
+            // queuedForm.reset()
+            displayQueuedImages()
+        });
+
+        inputDiv.addEventListener("drop" , (e) => {
+            e.preventDefault()
+            const files = e.dataTransfer.files
+            for(let i = 0; i < files.length;i++){
+                if(!files[i].type.match("image"))continue
+
+                if(queuedImagesArray.every(image => image.name !== files[i].name))
+                queuedImagesArray.push(files[i])
+            }
+            displayQueuedImages()
+        });
+
+       
+        function deleteQueuedImages(index){
+            queuedImagesArray.splice(index, 1)
+            displayQueuedImages()
+        }
+        
+        queuedForm.addEventListener("submit" , (e) =>{
+            e.preventDefault()
+            sendQueuedImagesToServer()
+        })
+
+        function sendQueuedImagesToServer(){
+            const formData = new formData(queuedForm)
+
+            queuedImagesArray.forEach((image, index) => {
+                formData.append(`file[${index}]`, image)
+            })
+
+            fetch("uploads",{
+                method: "POST",
+                body: formData
+            })
+
+            .then(response => {
+                if(response.status !== 200) throw Error(response.statusText)
+                location.reload()
+            })
+
+            .catch(error => {
+                serverMessage.innerHTML = error
+                serverMessage.style.cssText = "background-color: #f8d7da; color: #b71c1c;"
+            });
+        }
+
+        //.......Upload to Database............
+ const upload = document.getElementById("uploadProduct");
+
+ upload.addEventListener('click' ,function(e) {
+
+    
+    const productName = document.getElementById("productName").value;
+    const price = document.getElementById("price").value;
+    const category = document.getElementById("category").value;
+    const details = document.getElementById("details").value;
+
+    console.log(productName,details,price,category);
+ });
+
+//media Queries
+const menuIcon = document.querySelector("#navigation img");
+const navList = document.querySelector(".nav-links");
+
+menuIcon.addEventListener("click", () => {
+    navList.classList.toggle("active");
+});
+    </script>
+</html> 

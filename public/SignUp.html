@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Sign Up</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body style=" 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f4f4f4;
+    font-family: Arial, sans-serif;">
+        <form action="/signUp" method="post" name="signUp" id="signupForm">
+            <h1>Sign Up</h1>
+            <input type="text" name="userName" id="userName" placeholder="username" required>
+            <input type="email" name="email" id="email" placeholder="name@gmail.com" required>
+            <input type="text" name="phoneNumber" id="phoneNumber" placeholder="07--------"required>
+            <input type="text" name="password" id="password" placeholder="password" required>
+
+            <div class="btn-row">
+            <button type="submit" id="signupbtn">Sign Up</button>
+            <button type="reset" id="clearbtn">Clear</button>
+            </div>
+        </form>
+    </body>
+</html>
+

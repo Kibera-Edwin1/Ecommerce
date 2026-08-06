@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Login</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f4f4f4;
+    font-family: Arial, sans-serif;">
+
+    <!-- <div class="pop-up">
+        <h2>Login successful</h2>
+        <button class="btnPop" style=" background-color: goldenrod;border: none; border-radius: 5px; color: #f4f4f4;">Ok</button>
+    </div> -->
+        <form action="/login" method="post" name="login" id="loginForm">
+              <h1>Login</h1>
+            <input type="text" name="userName" id="userName" placeholder="username">
+            <input type="text" name="password" id="password" placeholder="password">
+
+            <button type="submit" id="loginbtn">Login</button>
+          <p>Not registered? <a href="signup.html" style ="text-decoration:none;">Register here</a></p>
+        </form>
+    </body>
+    <script>
+        const popup = document.querySelector(".pop-up");
+        const form = document.getElementById("loginForm");
+        const btnPop = document.querySelector(".btnPop");
+
+       if (form && popup && btnPop) {
+         form.addEventListener("submit", function(e) {
+            e.preventDefault(); // stop page reload
+            popup.classList.add("active");
+        });
+        btnPop.addEventListener("click",(e) => {
+            window.location.href="CheckOut.html";
+        });
+       }
+    </script>
+
+    
+</html>
