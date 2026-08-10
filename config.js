@@ -55,6 +55,10 @@ const uploadSchema = new mongoose.Schema({
     URL : {
         type : String,
         required : true
+    },
+    path : {
+        type : String,
+        required : true
     }
 });
 exports.usersCollection = new mongoose.model("User",userSchema);

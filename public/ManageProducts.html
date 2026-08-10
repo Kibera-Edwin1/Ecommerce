@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Manage Products</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+    <section id="navigation">
+    <div class="logo">
+        <img src="logo1.jpeg" alt="logo">
+    </div>
+    <h1 class="logo">Veloria Thrifts</h1>
+
+    <ul class="nav-links">
+        <li><a href="Home.html">Home</a></li>
+        <li><a href="BoughtProducts.html">Bought Products</a></li>
+        <li><a href="ManageProducts.html">Manage Products</a></li>
+        <li><a href="ProductUpload.html">Product Upload</a></li>
+        <li><a href="Blog.html">Manage Users</a></li>
+        <li><a href="Contact.html">View Sales</a></li>
+    </ul>
+
+    <div class="nav-icons">
+        <img id="searchBar" src="search.jpg">
+        <img id="user" src="user.png">
+        <div class="icon-cart">
+            <img id="shoppingCart" src="shopping cart.png">
+            <span id="cartCount">0</span>
+        </div>
+    </div>
+
+    <div id="menu">
+        <img src="menu.png">
+    </div>
+</section>
+  <hr style="  margin-top: 10px; position:fixed;">
+        <div id="interface">
+          <div id="card">
+            
+          </div>
+         
+           </div>
+     <div id="addToCart">
+    <h2>Your Cart</h2>
+
+    <p id="emptyMessage">Your cart is empty</p>
+
+    <div id="cartItems"></div> <!-- REQUIRED -->
+
+    <div class="Totalcontainer">
+        <h2>Total:</h2>
+        <h3 class="carttotal"> 0</h3>
+    </div>
+   
+    <div class="btn-row">
+    <button type="button" class="checkOut">Check Out</button>
+    <button type="button" class="closeCart">Close</button>
+    </div>
+</div>
+    
+        <hr>
+      <footer class="footer">
+    <div class="footer-container">
+
+        <!-- Contact Section -->
+        <div class="footer-box">
+            <h3>Contact Us</h3>
+            <p>📞 0703122695</p>
+            <p>📧 veloria@gmail.com</p>
+            <p>📍 Nairobi, Kenya</p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="footer-box">
+            <h3>Quick Links</h3>
+            <a href="Home.html">Home</a>
+            <a href="Home.html">Shop</a>
+            <a href="AboutUs.html">About Us</a>
+            <a href="Blog.html">Blog</a>
+            <a href="Contact.html">Contact Us</a>
+        </div>
+
+        <!-- Social Media -->
+        <div class="footer-box">
+            <h3>Follow Us</h3>
+            <div class="social-icons">
+                <img src="insta.jpg" alt="Instagram">
+                <img src="fb.png" alt="Facebook">
+                <img src="x.png" alt="X">
+                <img src="Tiktok.png" alt="TikTok">
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2025 Veloria Thrift Store | All Rights Reserved</p>
+    </div>
+</footer>
+        <script>
+
+         //----------------------------
+// DISPLAY PRODUCTS
+//----------------------------
+function getData() {
+    fetch('/products')
+        .then(res => res.json())
+        .then(data => {
+            const card = document.getElementById("card");
+            card.innerHTML = "";
+
+            data.forEach(product => {
+                card.innerHTML += `
+                    <div class="card" data-description="${product.details}">
+                        <img src="${product.URL}" class="productImage"alt="Product Image">
+                        <h5 class="productName">${product.title}</h5>
+                        <p class="productPrice">${product.price}</p>
+                        <button type="button" class="viewProduct">Buy</button>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => console.log(err));
+}
+getData();
+
+
+//----------------------------
+// WHEN USER CLICKS A PRODUCT
+//----------------------------
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("viewProduct")) {
+
+        const card = e.target.closest(".card");
+
+        // Extract product info
+        const selectedItem = {
+            name: card.querySelector(".productName").textContent,
+            price: card.querySelector(".productPrice").textContent,
+            img: card.querySelector(".productImage").src,
+            details: card.dataset.description
+
+        };
+
+         console.log(selectedItem);
+
+        // Save selected product for Product.html
+        localStorage.setItem("selectedItem", JSON.stringify(selectedItem));
+
+        // Redirect user to product details page
+        window.location.href = "Product.html";
+    }
+});
+
+// ========================
+// Sign Up &Login
+// ========================
+const user = document.getElementById("user");
+
+user.addEventListener("click",function(){
+    window.location.href= "Login.html";
+});
+
+//media Queries
+const menuIcon = document.querySelector("#menu img");
+const navList = document.querySelector(".nav-links");
+
+menuIcon.addEventListener("click", () => {
+    navList.classList.toggle("active");
+});
+        </script>
+    </body>
+</html>

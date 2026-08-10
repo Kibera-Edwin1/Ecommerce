@@ -65,6 +65,10 @@
             <div id="imageLink">
                 <input type="URL" name="URL" id="URL" placeholder="Enter URL">
             </div>
+            Image Path
+            <div id="imageLink">
+                <input type="text" name="path" id="path" placeholder="Enter path">
+            </div>
 
             <div class="btn-row">
             <button type="submit"  id="uploadProduct">Upload Product</button>
@@ -105,7 +109,7 @@
             messageBox.innerText = "No file selected.";
             return;
         }
-          const storageRef = ref(storage, `uploads/${file.name}`);
+        const storageRef = ref(storage, `uploads/${file.name}`);
         await uploadBytes(storageRef, file);
         const imageURL = await getDownloadURL(storageRef);
         console.log({imageURL});
@@ -115,10 +119,20 @@ img.src = imageURL;
 img.style.maxWidth = "80px";
 
         messageBox.innerText = "Upload successful ✅";
+        //Image path 
+         const imagePath = storageRef.fullPath;
 
+         document.getElementById("path").value = imagePath;
+
+        console.log(imagePath);
          //  AUTO-FILL URL INPUT FIELD
         document.getElementById("URL").value = imageURL;
         imagePreview.appendChild(img);
+
+         //  AUTO-FILL Path INPUT FIELD
+        document.getElementById("path").value = imagePath;
+        imagePreview.appendChild(img);
+
 
     } catch(error) {
         messageBox.innerText = "Upload failed ❌";
@@ -288,5 +302,29 @@ const navList = document.querySelector(".nav-links");
 menuIcon.addEventListener("click", () => {
     navList.classList.toggle("active");
 });
+
+
+//Delete product from MongoDb database
+const imageRef = ref(storage, product.imagePath);
+
+await deleteObject(imageRef);
+await Product.findByIdAndDelete(productId);
+const product = await Product.findById(productId);
+
+if (!product) {
+    return res.status(404).json({
+        message: "Product not found"
+    });
+}
+
+// Delete image from Firebase
+if (product.imagePath) {
+    const imageRef = ref(storage, product.imagePath);
+    await deleteObject(imageRef);
+}
+
+// Delete product from MongoDB
+await Product.findByIdAndDelete(productId);
+
     </script>
 </html> 
